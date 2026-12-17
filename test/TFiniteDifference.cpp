@@ -20,27 +20,29 @@ int main() {
     double dt = 1; // hour
     double nt = 48; // number of time step
 
-    Grid grid = Grid(nx, ny, dx, dy);
+    Grid initialGrid = Grid(nx, ny, dx, dy);
 
-    std::vector<Grid> hist(nt+1, grid); // vector of grid to store each time step
+    std::vector<Grid> hist; // vector of grid to store each time step
+    hist.reserve(nt+1);
+    hist.push_back(initialGrid);
 
     std::vector<double> geo = generateGeopotential(nx, ny, dx, dy);
-    initPsi(omega, lat, geo, hist[0]);
+
+    FiniteDifferenceSolver slvr = FiniteDifferenceSolver(initialGrid);
+
+    slvr.initPsi(omega, lat, geo);
     
     for (int t_step = 0; t_step < nt ; ++t_step) {
-        Grid& current = hist[t_step];
-        Grid& next = hist[t_step+1];
-
-        computeF(current);
+        slvr.computeF();
 
         if (t_step == 0) {
 
         } else {
             
         }
-    }
-
-    std::cout << hist[0].psi(1, 2) << "\n"; 
+        hist.push_back(slvr.getState());
+        std::cout << slvr.getState().psi(1, 2) << "\n";
+    } 
 }
 
 std::vector<double> generateGeopotential(const size_t nx, 

@@ -6,18 +6,29 @@
 
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 
-void initPsi(const double& coriolisParam, 
-             const double& latitude, 
-             const std::vector<double>& geopotential, 
-             Grid& grid);
+class FiniteDifferenceSolver {
+    private:
+        Grid state_;
+        Grid nextState_;
 
-void computeF(Grid& grid);
+    public:
+        FiniteDifferenceSolver(Grid& state) 
+                                : state_(state), nextState_(state) {}
 
-std::vector<double> generateGeopotential(const size_t nx, 
-                                         const size_t ny, 
-                                         const double dx, 
-                                         const double dy);
+        Grid& getState();
 
-void computeSpeed(Grid& grid);
+        void initPsi(const double& coriolisParam, 
+                     const double& latitude, 
+                     const std::vector<double>& geopotential);
 
-void computeZeta(Grid& grid);
+        void computeF();
+
+        std::vector<double> generateGeopotential(const size_t nx, 
+                                                 const size_t ny, 
+                                                 const double dx, 
+                                                 const double dy);
+
+        void computeSpeed();
+
+        void computeZeta();
+};
