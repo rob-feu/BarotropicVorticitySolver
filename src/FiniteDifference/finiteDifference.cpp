@@ -1,4 +1,4 @@
-#include "barotropic_vorticity/finite_difference/finite_difference.h"
+#include "BarotropicVorticitySolver/FiniteDifference/finiteDifference.h"
 
 void initPsi(const double& coriolisParam, 
              const double& latitude, 

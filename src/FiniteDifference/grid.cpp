@@ -1,4 +1,4 @@
-#include "barotropic_vorticity/finite_difference/grid.h"
+#include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 
 // Setter
 void Grid::setPsi(double val, size_t i, size_t j) {psi_[i * ny_ + j] = val;};

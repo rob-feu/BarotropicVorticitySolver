@@ -4,7 +4,7 @@
 #include <vector>
 #include <cmath>
 
-#include "barotropic_vorticity/finite_difference/grid.h"
+#include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 
 void initPsi(const double& coriolisParam, 
              const double& latitude, 
