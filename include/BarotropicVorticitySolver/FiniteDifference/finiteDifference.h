@@ -17,3 +17,7 @@ std::vector<double> generateGeopotential(const size_t nx,
                                          const size_t ny, 
                                          const double dx, 
                                          const double dy);
+
+void computeSpeed(Grid& grid);
+
+void computeZeta(Grid& grid);
