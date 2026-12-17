@@ -27,8 +27,8 @@ class Grid {
     private:
         std::size_t nx_;
         std::size_t ny_;
-        float dx_;
-        float dy_;
+        double dx_;
+        double dy_;
 
         std::vector<double> psi_;
         std::vector<double> u_;
@@ -59,6 +59,13 @@ class Grid {
         double& v(size_t i, size_t j);
         double& zeta(size_t i, size_t j);
         double& F(size_t i, size_t j);
+
+        const size_t& get_nx();
+        const size_t& get_ny();
+
+        double& get_dx();
+        double& get_dy();
+        double& get_d();
         
         // Setter
         void setPsi(double val, size_t i, size_t j);

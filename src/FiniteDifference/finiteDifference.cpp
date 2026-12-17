@@ -15,6 +15,36 @@ void initPsi(const double& coriolisParam,
 }
 
 void computeF(Grid& grid) {
-    int a = 0;
+    
 }
 
+/**
+ * Compute the horizontal speed components with the streamfunction.
+ */
+void computeSpeed(Grid& grid) {
+    double d = grid.get_d();
+
+    for (int j = 0; j < grid.get_ny(); ++j) {
+        for (int i = 0; i < grid.get_nx(); ++i) {
+            grid.u(i, j) = (grid.psi(i, j-1) - grid.psi(i, j+1))/(2*d);
+            grid.v(i, j) = (grid.psi(i+1, j) - grid.psi(i-1, j))/(2*d);
+        }
+    }
+}
+
+
+
+/**
+ * Compute the vorticity from the Laplacian of the streamfunction.
+ */
+void computeZeta(Grid& grid) {
+    double d = grid.get_d();
+
+    for (int j = 0; j < grid.get_ny(); ++j) {
+        for (int i = 0; i < grid.get_nx(); ++i) {
+            grid.zeta(i, j) = (grid.psi(i+1, j) + grid.psi(i-1, j) + 
+                               grid.psi(i, j-1) + grid.psi(i, j-1) - 
+                               4*grid.psi(i, j))/(d*d);
+        }
+    }
+}
