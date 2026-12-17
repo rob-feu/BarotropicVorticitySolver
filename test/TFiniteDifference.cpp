@@ -1,5 +1,5 @@
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
-#include "BarotropicVorticitySolver/FiniteDifference/finiteDifference.h"
+#include "BarotropicVorticitySolver/FiniteDifference/finiteDifferenceSolver.h"
 
 #include <iostream>
 #include <cmath>
