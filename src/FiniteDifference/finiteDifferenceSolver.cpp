@@ -15,37 +15,46 @@ void FiniteDifferenceSolver::initPsi(const double& coriolisParam,
     state_.setPsi(psi);
 }
 
-void computeF(Grid& grid) {
-    
+void FiniteDifferenceSolver::computeF() {
+    const double inv2dx = 1 / (2 * state_.get_dx());
+    const double inv2dy = 1 / (2 * state_.get_dy());
+
+    for (int j = 0; j < state_.get_ny(); ++j) {
+        for (int i = 0; i < state_.get_nx(); ++i) {
+            double duzetadx = (state_.u(i+1, j)*state_.zeta(i+1, j) - state_.u(i-1, j)*state_.zeta(i-1, j)) * inv2dx;
+            double duzetady = (state_.u(i, j+1)*state_.zeta(i, j+1) - state_.u(i, j-1)*state_.zeta(i, j-1)) * inv2dy;
+
+            state_.F(i, j) = duzetadx + duzetady + beta_*state_.v(i, j);
+        }
+    }
+}
+
+void FiniteDifferenceSolver::computeSpeedAndZeta() {
+    const double inv2dx = 1 / (2 * state_.get_dx());
+    const double inv2dy = 1 / (2 * state_.get_dy());
+    const double invdx2 = 1 / (state_.get_dx() * state_.get_dx());
+    const double invdy2 = 1 / (state_.get_dy() * state_.get_dy());
+
+    for (int j = 0; j < state_.get_ny(); ++j) {
+        for (int i = 0; i < state_.get_nx(); ++i) {
+            computeLocalSpeed(i, j, inv2dx, inv2dy);
+            computeLocalZeta(i, j, invdx2, invdy2);
+        }
+    }
 }
 
 /**
  * Compute the horizontal speed components with the streamfunction.
  */
-void FiniteDifferenceSolver::computeSpeed() {
-    double d = state_.get_d();
-
-    for (int j = 0; j < state_.get_ny(); ++j) {
-        for (int i = 0; i < state_.get_nx(); ++i) {
-            state_.u(i, j) = (state_.psi(i, j-1) - state_.psi(i, j+1))/(2*d);
-            state_.v(i, j) = (state_.psi(i+1, j) - state_.psi(i-1, j))/(2*d);
-        }
-    }
+void FiniteDifferenceSolver::computeLocalSpeed(size_t i, size_t j, const double& inv2dx, const double& inv2dy) {
+    state_.u(i, j) = (state_.psi(i, j-1) - state_.psi(i, j+1)) * inv2dy;
+    state_.v(i, j) = (state_.psi(i+1, j) - state_.psi(i-1, j)) * inv2dx;
 }
-
-
 
 /**
  * Compute the vorticity from the Laplacian of the streamfunction.
  */
-void FiniteDifferenceSolver::computeZeta() {
-    double d = state_.get_d();
-
-    for (int j = 0; j < state_.get_ny(); ++j) {
-        for (int i = 0; i < state_.get_nx(); ++i) {
-            state_.zeta(i, j) = (state_.psi(i+1, j) + state_.psi(i-1, j) + 
-                               state_.psi(i, j-1) + state_.psi(i, j-1) - 
-                               4*state_.psi(i, j))/(d*d);
-        }
-    }
+void FiniteDifferenceSolver::computeLocalZeta(size_t i, size_t j, const double& invdx2, const double& invdy2) {
+    state_.zeta(i, j) = (state_.psi(i+1, j) + state_.psi(i-1, j) - 2*state_.psi(i, j)) * invdx2 + 
+                        (state_.psi(i, j-1) + state_.psi(i, j-1) - 2*state_.psi(i, j)) * invdy2;
 }

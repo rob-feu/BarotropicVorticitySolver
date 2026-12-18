@@ -4,6 +4,19 @@
 #include <iostream>
 #include <cmath>
 
+std::vector<double> generateGeopotential(const size_t nx, 
+                                         const size_t ny, 
+                                         const double dx, 
+                                         const double dy) {
+    std::vector<double> geopotential;
+    for (int j = 0; j < ny; ++j) {
+        for (int i = 0; i < nx; ++i) {
+            geopotential.push_back(50*std::sin(dx * i)+200);
+        }
+    }
+    return geopotential;
+}
+
 int main() {
     // Physical parameters
     double omega = 7.2921e-5;
@@ -28,7 +41,7 @@ int main() {
 
     std::vector<double> geo = generateGeopotential(nx, ny, dx, dy);
 
-    FiniteDifferenceSolver slvr = FiniteDifferenceSolver(initialGrid);
+    FiniteDifferenceSolver slvr = FiniteDifferenceSolver(initialGrid, 2);
 
     slvr.initPsi(omega, lat, geo);
     
@@ -43,17 +56,4 @@ int main() {
         hist.push_back(slvr.getState());
         std::cout << slvr.getState().psi(1, 2) << "\n";
     } 
-}
-
-std::vector<double> generateGeopotential(const size_t nx, 
-                                         const size_t ny, 
-                                         const double dx, 
-                                         const double dy) {
-    std::vector<double> geopotential;
-    for (int j = 0; j < ny; ++j) {
-        for (int i = 0; i < nx; ++i) {
-            geopotential.push_back(50*std::sin(dx * i)+200);
-        }
-    }
-    return geopotential;
 }
