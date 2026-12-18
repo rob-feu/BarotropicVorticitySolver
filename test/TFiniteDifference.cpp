@@ -51,10 +51,5 @@ int main() {
 
         hist.push_back(slvr.getPrevState());
         std::cout << hist.at(t_step).u(1, 1) << "\n";
-    } 
-
-    //Grid g = Grid(nx, ny, dx, dy);
-    //g.u(1, 1) = 5.0;
-    //g.u(0,0) = g.u(0, -3);
-    //std::cout << g.u(1,2) <<"\n";
+    }
 }
