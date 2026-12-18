@@ -24,8 +24,8 @@ int main() {
     const double beta = 2;
 
     // Finite difference parameters
-    std::size_t nx = 10;
-    std::size_t ny = 10;
+    std::size_t nx = 2;
+    std::size_t ny = 2;
 
     double dx = 1; //km
     double dy = 1;

@@ -44,6 +44,17 @@ void FiniteDifferenceSolver::solveStream() {
 
 }
 
+void FiniteDifferenceSolver::computeSpeed() {
+    const double inv2dx = 1 / (2 * state_.get_dx());
+    const double inv2dy = 1 / (2 * state_.get_dy());
+
+    for (int j = 1; j < state_.get_ny() - 1; ++j) {
+        for (int i = 1; i < state_.get_nx() - 1; ++i) {
+            computeLocalSpeed(i, j, inv2dx, inv2dy);
+        }
+    }
+}
+
 void FiniteDifferenceSolver::computeSpeedAndZeta() {
     const double inv2dx = 1 / (2 * state_.get_dx());
     const double inv2dy = 1 / (2 * state_.get_dy());
@@ -75,9 +86,9 @@ void FiniteDifferenceSolver::computeLocalZeta(size_t i, size_t j, const double& 
 }
 
 void FiniteDifferenceSolver::step() {
-    computeSpeedAndZeta(); // Get speed and vorticity at t from the streamfunction
     solveVort(); // Get vorticity at t+dt using dzeta/dt=-F
     solveStream(); // Get the streamfunction at t+dt by solving the Poisson equation zeta=laplacian(psi)
+    computeSpeed(); // Get speed at t+dt from the streamfunction
     prevState_ = state_;
     state_ = nextState_;
     ++t_;
