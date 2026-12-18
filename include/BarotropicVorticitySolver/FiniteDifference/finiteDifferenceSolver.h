@@ -35,7 +35,9 @@ class FiniteDifferenceSolver {
 
         void solveStream();
 
-        void computeSpeedAndZeta();
+        void computeSpeed();
+
+        void computeSpeedAndZeta(); // Used for initialization
 
         void computeLocalSpeed(size_t i, size_t j, const double& inv2dx, const double& inv2dy);
 
