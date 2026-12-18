@@ -8,12 +8,13 @@
 
 class FiniteDifferenceSolver {
     private:
-        Grid state_;
-        Grid nextState_;
+        Grid state_; // Current physical state
+        Grid nextState_; // Next physical state after time stepping
+        const double beta_; // Beta parameter
 
     public:
-        FiniteDifferenceSolver(Grid& state) 
-                                : state_(state), nextState_(state) {}
+        FiniteDifferenceSolver(Grid& state, double beta) 
+                                : state_(state), nextState_(state), beta_(beta) {}
 
         Grid& getState();
 
@@ -23,12 +24,9 @@ class FiniteDifferenceSolver {
 
         void computeF();
 
-        std::vector<double> generateGeopotential(const size_t nx, 
-                                                 const size_t ny, 
-                                                 const double dx, 
-                                                 const double dy);
+        void computeSpeedAndZeta();
 
-        void computeSpeed();
+        void computeLocalSpeed(size_t i, size_t j, const double& inv2dx, const double& inv2dy);
 
-        void computeZeta();
+        void computeLocalZeta(size_t i, size_t j, const double& invdx2, const double& invdy2);
 };
