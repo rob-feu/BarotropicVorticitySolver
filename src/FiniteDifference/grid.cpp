@@ -3,11 +3,11 @@
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 
 // Setter
-void Grid::setPsi(double val, size_t i, size_t j) {psi_[i * ny_ + j] = val;};
-void Grid::setU(double val, size_t i, size_t j) {u_[i * ny_ + j] = val;};
-void Grid::setV(double val, size_t i, size_t j) {v_[i * ny_ + j] = val;};
-void Grid::setZeta(double val, size_t i, size_t j) {zeta_[i * ny_ + j] = val;};
-void Grid::setF(double val, size_t i, size_t j) {F_[i * ny_ + j] = val;};
+void Grid::setPsi(double val, size_t i, size_t j) {psi_[j * nx_ + i] = val;};
+void Grid::setU(double val, size_t i, size_t j) {u_[j * nx_ + i] = val;};
+void Grid::setV(double val, size_t i, size_t j) {v_[j * nx_ + i] = val;};
+void Grid::setZeta(double val, size_t i, size_t j) {zeta_[j * nx_ + i] = val;};
+void Grid::setF(double val, size_t i, size_t j) {F_[j * nx_ + i] = val;};
 
 void Grid::setPsi(std::vector<double>& arr) {psi_ = arr;};
 void setU(std::vector<double>& arr);
@@ -20,7 +20,7 @@ void setF(std::vector<double>& arr);
 // Get the value of a field from the current grid object
 double& Grid::get(std::vector<double>& field, 
                          size_t i, size_t j) {
-    return field[i * ny_ + j];
+    return field.at(j * nx_ + i);
 }
 
 double& Grid::psi(size_t i, size_t j) {return get(psi_, i, j);} 
