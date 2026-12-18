@@ -30,6 +30,8 @@ class Grid {
         double dx_;
         double dy_;
 
+        bool useGhostCells;
+
         std::vector<double> psi_;
         std::vector<double> u_;
         std::vector<double> v_;
@@ -42,16 +44,23 @@ class Grid {
 
     public:
         Grid(std::size_t& nx, std::size_t& ny, 
-             double& dx, double& dy, const double& init=0.0) 
-             : nx_(nx), 
-               ny_(ny), 
-               dx_(dx), 
-               dy_(dy),
-               psi_(nx*ny, init),
-               u_(nx*ny, init),
-               v_(nx*ny, init),
-               zeta_(nx*ny, init),
-               F_(nx*ny, init) {}
+             double& dx, double& dy, const double& init=0.0, const bool& useGhostCells=true) 
+             : dx_(dx), 
+               dy_(dy) {
+                if (useGhostCells == true) {
+                    nx_ = nx + 2;
+                    ny_ = ny + 2;
+                } else {
+                    nx_ = nx;
+                    ny_ = ny;
+                }
+
+                psi_ = std::vector<double>(nx_*ny_, init);
+                u_ = std::vector<double>(nx_*ny_, init);
+                v_ = std::vector<double>(nx_*ny_, init);
+                zeta_ = std::vector<double>(nx_*ny_, init);
+                F_ = std::vector<double>(nx_*ny_, init);
+            }
         
         // Getter
         double& psi(size_t i, size_t j);
