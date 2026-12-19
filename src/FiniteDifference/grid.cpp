@@ -2,6 +2,27 @@
 
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 
+// Constructor
+Grid::Grid(std::size_t& nx, std::size_t& ny, 
+           double& dx, double& dy, 
+           const double& init, const bool& useGhostCells) 
+           : dx_(dx), 
+             dy_(dy) {
+    if (useGhostCells == true) {
+        nx_ = nx + 2;
+        ny_ = ny + 2;
+    } else {
+        nx_ = nx;
+        ny_ = ny;
+    }
+
+    psi_ = std::vector<double>(nx_*ny_, init);
+    u_ = std::vector<double>(nx_*ny_, init);
+    v_ = std::vector<double>(nx_*ny_, init);
+    zeta_ = std::vector<double>(nx_*ny_, init);
+    F_ = std::vector<double>(nx_*ny_, init);
+}
+
 // Setter
 void Grid::setPsi(double val, size_t i, size_t j) {psi_[j * nx_ + i] = val;};
 void Grid::setU(double val, size_t i, size_t j) {u_[j * nx_ + i] = val;};
