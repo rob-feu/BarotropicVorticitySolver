@@ -6,9 +6,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # for connection to vs
 find_package(Eigen3 REQUIRED)
 
 # Library headers
-file(GLOB_RECURSE LIBRARY_HDRS "include/BarotropicVorticitySolver/*.h")
+file(GLOB_RECURSE LIBRARY_HDRS CONFIGURE_DEPENDS "include/BarotropicVorticitySolver/*.h")
 # Library source
-file(GLOB_RECURSE LIBRARY_SRCS "src/*.cpp")
+file(GLOB_RECURSE LIBRARY_SRCS CONFIGURE_DEPENDS "src/*.cpp")
 
 add_library(${PROJECT_NAME} STATIC ${LIBRARY_SRCS} ${LIBRARY_HDRS})
 
@@ -26,7 +26,7 @@ install(EXPORT ${PROJECT_NAME}Config DESTINATION share/${PROJECT_NAME}/cmake)
 option(BUILD_TESTS "Build unit tests" ON)
 
 if(BUILD_TESTS)
-    file(GLOB_RECURSE TEST_SRCS "test/*.cpp")
+    file(GLOB_RECURSE TEST_SRCS CONFIGURE_DEPENDS "test/*.cpp")
     add_executable(${PROJECT_NAME}_test ${TEST_SRCS})
 
     target_link_libraries(${PROJECT_NAME}_test PRIVATE ${PROJECT_NAME})

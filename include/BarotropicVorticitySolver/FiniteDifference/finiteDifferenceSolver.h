@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
+#include "BarotropicVorticitySolver/FiniteDifference/poissonSolver.h"
 
 class FiniteDifferenceSolver {
     private:
@@ -16,6 +17,9 @@ class FiniteDifferenceSolver {
         const double dt_; // Time step
         const int Nt_; // Number of time step
         int t_ = 0; // Current time step
+
+        PoissonSolver poissonSolver = PoissonSolver(state_.get_nx(), state_.get_ny(),
+                                                    state_.get_dx(), state_.get_dy()); // Poisson equation solver for the streamfunction
 
     public:
         FiniteDifferenceSolver(Grid& state, const double& beta, const double& dt, const int& Nt) 
