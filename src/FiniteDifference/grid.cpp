@@ -1,47 +1,26 @@
 #include <stdexcept>
 
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
-
-// Constructor
-Grid::Grid(std::size_t& nx, std::size_t& ny, 
-           double& dx, double& dy, 
-           const double& init, const bool& useGhostCells) 
-           : dx_(dx), 
-             dy_(dy) {
-    if (useGhostCells == true) {
-        nx_ = nx + 2;
-        ny_ = ny + 2;
-    } else {
-        nx_ = nx;
-        ny_ = ny;
-    }
-
-    psi_ = std::vector<double>(nx_*ny_, init);
-    u_ = std::vector<double>(nx_*ny_, init);
-    v_ = std::vector<double>(nx_*ny_, init);
-    zeta_ = std::vector<double>(nx_*ny_, init);
-    F_ = std::vector<double>(nx_*ny_, init);
-}
+#include "BarotropicVorticitySolver/FiniteDifference/physicalQuantities.h"
 
 // Setter
-void Grid::setPsi(double val, size_t i, size_t j) {psi_[j * nx_ + i] = val;};
-void Grid::setU(double val, size_t i, size_t j) {u_[j * nx_ + i] = val;};
-void Grid::setV(double val, size_t i, size_t j) {v_[j * nx_ + i] = val;};
-void Grid::setZeta(double val, size_t i, size_t j) {zeta_[j * nx_ + i] = val;};
-void Grid::setF(double val, size_t i, size_t j) {F_[j * nx_ + i] = val;};
+void Grid::setPsi(double val, size_t i, size_t j) {psi_.set(val, j * nx_ + i);};
+void Grid::setU(double val, size_t i, size_t j) {u_.set(val, j * nx_ + i);};
+void Grid::setV(double val, size_t i, size_t j) {v_.set(val, j * nx_ + i);};
+void Grid::setZeta(double val, size_t i, size_t j) {zeta_.set(val, j * nx_ + i);};
+void Grid::setF(double val, size_t i, size_t j) {F_.set(val, j * nx_ + i);};
 
-void Grid::setPsi(std::vector<double>& arr) {psi_ = arr;};
-void setU(std::vector<double>& arr);
-void setV(std::vector<double>& arr);
-void setZeta(std::vector<double>& arr);
-void setF(std::vector<double>& arr);
+void Grid::setPsi(std::vector<double>& arr) {psi_.set(arr);};
+void Grid::setU(std::vector<double>& arr) {u_.set(arr);};
+void Grid::setV(std::vector<double>& arr) {v_.set(arr);};
+void Grid::setZeta(std::vector<double>& arr) {zeta_.set(arr);};
+void Grid::setF(std::vector<double>& arr) {F_.set(arr);};
 
 // Getter
 
 // Get the value of a field from the current grid object
-double& Grid::get(std::vector<double>& field, 
-                         size_t i, size_t j) {
-    return field.at(j * nx_ + i);
+double& Grid::get(Field& field, size_t i, size_t j) {
+    return field.get(j * nx_ + i);
 }
 
 double& Grid::psi(size_t i, size_t j) {return get(psi_, i, j);} 
