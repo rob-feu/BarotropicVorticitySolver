@@ -4,6 +4,17 @@
 #include <vector>
 #include <unordered_map>
 
+#include "BarotropicVorticitySolver/FiniteDifference/field.h"
+#include "BarotropicVorticitySolver/FiniteDifference/physicalQuantities.h"
+
+/** 
+ * Enum for the avaible grid type
+ */
+enum GridType {
+    Centered,
+    ArakawaC
+};
+
 /**
  * Grid class which store the physical field variables.
  * 
@@ -18,9 +29,9 @@
  * The x direction correspond to the column index i
  * and the y direction correponds to the row index j.
  * 
- * An element at column i and line j is referenced by: array(i*ny+j)
+ * An element at column i and line j is referenced by: array(j*nx+i)
  * 
- * 
+ * Depending on the grid type, the physical quantities may be defined on some offset grid points (see the different Arakawa grid type)
  */
 
 class Grid {
@@ -32,20 +43,55 @@ class Grid {
 
         bool useGhostCells;
 
-        std::vector<double> psi_;
-        std::vector<double> u_;
-        std::vector<double> v_;
-        std::vector<double> zeta_;
-        std::vector<double> F_;
+        GridType gridType_;
+
+        Field psi_;
+        Field u_;
+        Field v_;
+        Field zeta_;
+        Field F_;
 
         // Get the value of a field from the current grid object
-        double& get(std::vector<double>& field, 
-                    size_t i, size_t j);
+        double& get(Field& field, size_t i, size_t j);
+
+        /**
+         * Return the offset for the current physical quantities from the selected gridType.
+         */
+        static Offset getOffsetFromGridType(GridType gridType, PhysicalQuantities pq) {
+            switch (gridType) {
+                case GridType::Centered:
+                    return Offset::CENTER;
+
+                case GridType::ArakawaC:
+                    switch (pq) {
+                        case PhysicalQuantities::Psi:
+                        case PhysicalQuantities::Zeta:
+                        case PhysicalQuantities::F: 
+                            return Offset::CENTER;
+                        case PhysicalQuantities::U:
+                            return Offset::RIGHT_FACE;
+                        case PhysicalQuantities::V:
+                            return Offset::UP_FACE;
+                    }
+                    return Offset::CENTER;
+            }
+            return Offset::CENTER;
+        };
 
     public:
         Grid(std::size_t& nx, std::size_t& ny, 
              double& dx, double& dy, 
-             const double& init=0.0, const bool& useGhostCells=true);
+             GridType gridType = GridType::Centered,
+             const double& init=0.0, const bool& useGhostCells=true)
+             : nx_(useGhostCells ? nx + 2 : nx), 
+               ny_(useGhostCells ? ny + 2 : ny), 
+               dx_(dx), 
+               dy_(dy), 
+               psi_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::Psi))), 
+               u_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::U))),
+               v_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::V))),
+               zeta_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::Zeta))),
+               F_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::F))) {}
         
         // Getter
         double& psi(size_t i, size_t j);

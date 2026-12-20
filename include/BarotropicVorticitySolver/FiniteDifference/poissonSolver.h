@@ -23,7 +23,7 @@ class PoissonSolver {
         Eigen::SparseMatrix<double> A_;
 
     public:
-        PoissonSolver(size_t nx, size_t ny, double& dx, double& dy);
+        PoissonSolver(size_t nx, size_t ny, double& dx, double& dy, bool useGhostCells = true);
 
         void assembleMatrix();
 
