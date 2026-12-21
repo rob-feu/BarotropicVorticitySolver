@@ -5,26 +5,34 @@
 #include "BarotropicVorticitySolver/FiniteDifference/field.h"
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 
+// --------- Central difference ---------
+
+// Local first order derivative along x
 inline double d_dx_at(Grid& g, Field& f, size_t i, size_t j, double inv2dx) {
     return (g.get(f, i+1, j) - g.get(f, i-1, j)) * inv2dx;
 }
 
+// Local first order derivative along y
 inline double d_dy_at(Grid& g, Field& f, size_t i, size_t j, double inv2dy) {
     return (g.get(f, i, j+1) - g.get(f, i, j-1)) * inv2dy;
 }
 
+// Local second order derivative along x
 inline double d2_dx2_at(Grid& g, Field& f, size_t i, size_t j, double invdx2) {
     return (g.get(f, i+1, j) + g.get(f, i-1, j) - 2*g.get(f, i, j)) * invdx2;
 }
 
+// Local second order derivative along y
 inline double d2_dy2_at(Grid& g, Field& f, size_t i, size_t j, double invdy2) {
     return (g.get(f, i, j+1) + g.get(f, i, j-1) - 2*g.get(f, i, j)) * invdy2;
 }
 
+// Local 3-point Laplacian operator
 inline double laplacian_at(Grid& g, Field& f, size_t i, size_t j, double invdx2, double invdy2) {
     return d2_dx2_at(g, f, i, j, invdx2) + d2_dy2_at(g, f, i, j, invdy2);
 }
 
+// Global first order derivative along x
 inline Field d_dx(Grid& g, Field& f, double inv2dx) {
     Field out = Field(g.size(), 0.0, f.getOffset());
 
@@ -33,10 +41,10 @@ inline Field d_dx(Grid& g, Field& f, double inv2dx) {
             out.set(d_dx_at(g, f, i, j, inv2dx), j * g.get_nx() + i);
         }
     }
-
     return out;
 }
 
+// Global first order derivative along y
 inline Field d_dy(Grid& g, Field& f, double inv2dy) {
     Field out = Field(g.size(), 0.0, f.getOffset());
 
@@ -45,6 +53,5 @@ inline Field d_dy(Grid& g, Field& f, double inv2dy) {
             out.set(d_dy_at(g, f, i, j, inv2dy), j * g.get_nx() + i);
         }
     }
-
     return out;
 }
