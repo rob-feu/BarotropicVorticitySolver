@@ -43,7 +43,7 @@ class FiniteDifferenceSolver {
 
         void computeSpeedAndZeta(); // Used for initialization
 
-        void computeLocalSpeed(size_t i, size_t j, const double& inv2dx, const double& inv2dy);
+        void computeLocalSpeedComponents(size_t i, size_t j, const double& inv2dx, const double& inv2dy);
 
         void computeLocalZeta(size_t i, size_t j, const double& invdx2, const double& invdy2);
 
