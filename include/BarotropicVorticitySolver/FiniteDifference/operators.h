@@ -5,14 +5,40 @@
 #include "BarotropicVorticitySolver/FiniteDifference/field.h"
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 
-// --------- Central difference ---------
+enum Diff {
+    CTRL, // Central difference
+    FWD, // Forward difference
+    BWD // Backward difference
+};
 
 // Local first order derivative along x
+inline double d_dx_at(Grid& g, Field& f, size_t i, size_t j, double inv, Diff diff_mode) {
+    switch (diff_mode) {
+        case Diff::CTRL:
+            return (g.get(f, i+1, j) - g.get(f, i-1, j)) * inv;
+        case Diff::FWD:
+            return (g.get(f, i+1, j) - g.get(f, i, j)) * inv;
+        case Diff::BWD:
+            return (g.get(f, i, j) - g.get(f, i-1, j)) * inv;
+    }
+}
+
 inline double d_dx_at(Grid& g, Field& f, size_t i, size_t j, double inv2dx) {
     return (g.get(f, i+1, j) - g.get(f, i-1, j)) * inv2dx;
 }
 
 // Local first order derivative along y
+inline double d_dy_at(Grid& g, Field& f, size_t i, size_t j, double inv, Diff diff_mode) {
+    switch (diff_mode) {
+        case Diff::CTRL:
+            return (g.get(f, i, j+1) - g.get(f, i, j-1)) * inv;
+        case Diff::FWD:
+            return (g.get(f, i, j+1) - g.get(f, i, j)) * inv;
+        case Diff::BWD:
+            return (g.get(f, i, j) - g.get(f, i, j-1)) * inv;
+    }
+}
+
 inline double d_dy_at(Grid& g, Field& f, size_t i, size_t j, double inv2dy) {
     return (g.get(f, i, j+1) - g.get(f, i, j-1)) * inv2dy;
 }
