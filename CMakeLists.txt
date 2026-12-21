@@ -26,8 +26,14 @@ install(EXPORT ${PROJECT_NAME}Config DESTINATION share/${PROJECT_NAME}/cmake)
 option(BUILD_TESTS "Build unit tests" ON)
 
 if(BUILD_TESTS)
+    find_package(GTest REQUIRED)
+    enable_testing()
+
     file(GLOB_RECURSE TEST_SRCS CONFIGURE_DEPENDS "test/*.cpp")
     add_executable(${PROJECT_NAME}_test ${TEST_SRCS})
 
-    target_link_libraries(${PROJECT_NAME}_test PRIVATE ${PROJECT_NAME})
+    target_link_libraries(${PROJECT_NAME}_test PRIVATE ${PROJECT_NAME} GTest::gtest_main)
+
+    include(GoogleTest)
+    gtest_discover_tests(${PROJECT_NAME}_test)
 endif()

@@ -29,6 +29,12 @@ double& Grid::v(size_t i, size_t j) {return get(v_, i, j);}
 double& Grid::zeta(size_t i, size_t j) {return get(zeta_, i, j);}
 double& Grid::F(size_t i, size_t j) {return get(F_, i, j);}
 
+Field& Grid::psi() {return psi_;};
+Field& Grid::u() {return u_;};
+Field& Grid::v() {return v_;};
+Field& Grid::zeta() {return zeta_;};
+Field& Grid::F() {return F_;};
+
 const size_t& Grid::get_nx() {return nx_;}
 const size_t& Grid::get_ny() {return ny_;}
 
