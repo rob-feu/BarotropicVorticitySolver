@@ -1,0 +1,33 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[english]{babel} 
+\usepackage[utf8]{inputenc}
+
+\title{Finite difference method and spectral method applied to the\\ barotropic vorticity equation}
+\author{Robin Feuillassier\footnote{robin.feuillassier@gmail.com}}
+\date{}
+
+\begin{document}
+	\maketitle
+	
+	\section*{Introduction}
+	
+	After a careful reading of some classical climate science textbook (ref Vallis, Holton), it appears that large-scale oscillations are of great importance for the study of atmospheric and oceanic physics and in particular the so-called Rossby waves. These waves arise from the conservation of the potential vorticity in fluid and the variation of the Coriolis parameter along the meridional direction. One of the simplest model to show the existence of the Rossby waves is to study the barotropic vorticity equation.
+	
+	It has been shown in (ref?) that without any convective disturbances and condensation heating, the vertical motion in the fluid can be neglected as the horizontal temperature gradient. It leads to a nondivergent barotropic two dimensional fluid. The governing momentum equation can then be simplified to the barotropic vorticity equation leading to the conservation of the absolute vorticity.
+	
+	This document introduce my work to solve this equation with different methods. Firstly with the finite difference method and in a second time with the spectral method.
+	
+	\newpage
+	
+	\section{From the governing momentum equation to the conservation of absolute vorticity}
+	
+	The well-known Navier-Stokes equation describes how the momentum of a fluid parcel evolves under advective, pressure, viscous and thermal effects. 
+	
+	\section{Finite difference}
+	
+	Finite difference method is based on a spatial discretization of the computational domain. This numerical grid is composed of neighboring cells storing discrete values of the studied physical quantities. The vorticity equation will then be discretized and solved for each of the grid's point. The general solving procedure will be addressed in this section as well as some specific points of the numerical implementation.
+	
+	\subsection{The solving procedure}
+	
+	\subsection{Arakawa type C grid}
+\end{document}
