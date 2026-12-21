@@ -51,9 +51,6 @@ class Grid {
         Field zeta_;
         Field F_;
 
-        // Get the value of a field from the current grid object
-        double& get(Field& field, size_t i, size_t j);
-
         /**
          * Return the offset for the current physical quantities from the selected gridType.
          */
@@ -94,6 +91,9 @@ class Grid {
                F_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::F))) {}
         
         // Getter
+        // Get the value of a field from the current grid object
+        double& get(Field& field, size_t i, size_t j);
+
         double& psi(size_t i, size_t j);
         double& u(size_t i, size_t j);
         double& v(size_t i, size_t j);

@@ -1,4 +1,5 @@
 #include "BarotropicVorticitySolver/FiniteDifference/finiteDifferenceSolver.h"
+#include "BarotropicVorticitySolver/FiniteDifference/operators.h"
 
 Grid& FiniteDifferenceSolver::getState() {return state_;}
 
@@ -50,7 +51,7 @@ void FiniteDifferenceSolver::computeSpeed() {
 
     for (int j = 1; j < state_.get_ny() - 1; ++j) {
         for (int i = 1; i < state_.get_nx() - 1; ++i) {
-            computeLocalSpeed(i, j, inv2dx, inv2dy);
+            computeLocalSpeedComponents(i, j, inv2dx, inv2dy);
         }
     }
 }
@@ -63,8 +64,8 @@ void FiniteDifferenceSolver::computeSpeedAndZeta() {
 
     for (int j = 1; j < state_.get_ny() - 1; ++j) {
         for (int i = 1; i < state_.get_nx() - 1; ++i) {
-            computeLocalSpeed(i, j, inv2dx, inv2dy);
-            computeLocalZeta(i, j, invdx2, invdy2);
+            computeLocalSpeedComponents(i, j, inv2dx, inv2dy);
+            state_.zeta(i, j) = laplacian_at(state_, state_.psi(), i, j, invdx2, invdy2); // Compute the vorticity from the Laplacian of the streamfunction.
         }
     }
 }
@@ -72,17 +73,9 @@ void FiniteDifferenceSolver::computeSpeedAndZeta() {
 /**
  * Compute the horizontal speed components with the streamfunction.
  */
-void FiniteDifferenceSolver::computeLocalSpeed(size_t i, size_t j, const double& inv2dx, const double& inv2dy) {
-    state_.u(i, j) = (state_.psi(i, j-1) - state_.psi(i, j+1)) * inv2dy;
-    state_.v(i, j) = (state_.psi(i+1, j) - state_.psi(i-1, j)) * inv2dx;
-}
-
-/**
- * Compute the vorticity from the Laplacian of the streamfunction.
- */
-void FiniteDifferenceSolver::computeLocalZeta(size_t i, size_t j, const double& invdx2, const double& invdy2) {
-    state_.zeta(i, j) = (state_.psi(i+1, j) + state_.psi(i-1, j) - 2*state_.psi(i, j)) * invdx2 + 
-                        (state_.psi(i, j-1) + state_.psi(i, j-1) - 2*state_.psi(i, j)) * invdy2;
+void FiniteDifferenceSolver::computeLocalSpeedComponents(size_t i, size_t j, const double& inv2dx, const double& inv2dy) {
+    state_.u(i, j) = d_dy_at(state_, state_.psi(), i, j, inv2dy);
+    state_.v(i, j) = -d_dx_at(state_, state_.psi(), i, j, inv2dx);
 }
 
 void FiniteDifferenceSolver::step() {
