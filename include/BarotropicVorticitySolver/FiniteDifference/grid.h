@@ -100,6 +100,12 @@ class Grid {
         double& zeta(size_t i, size_t j);
         double& F(size_t i, size_t j);
 
+        Field& psi();
+        Field& u();
+        Field& v();
+        Field& zeta();
+        Field& F();
+
         const size_t& get_nx();
         const size_t& get_ny();
 
