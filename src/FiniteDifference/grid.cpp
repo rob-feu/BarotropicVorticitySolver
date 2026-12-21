@@ -4,6 +4,8 @@
 #include "BarotropicVorticitySolver/FiniteDifference/physicalQuantities.h"
 
 // Setter
+void Grid::set(Field& field, double val, size_t i, size_t j) {field.set(val, j * nx_ + i);};
+
 void Grid::setPsi(double val, size_t i, size_t j) {psi_.set(val, j * nx_ + i);};
 void Grid::setU(double val, size_t i, size_t j) {u_.set(val, j * nx_ + i);};
 void Grid::setV(double val, size_t i, size_t j) {v_.set(val, j * nx_ + i);};
@@ -17,7 +19,6 @@ void Grid::setZeta(std::vector<double>& arr) {zeta_.set(arr);};
 void Grid::setF(std::vector<double>& arr) {F_.set(arr);};
 
 // Getter
-
 // Get the value of a field from the current grid object
 double& Grid::get(Field& field, size_t i, size_t j) {
     return field.get(j * nx_ + i);

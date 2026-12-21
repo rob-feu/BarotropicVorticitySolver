@@ -29,7 +29,7 @@ class Field {
     public:
         Field(std::size_t size, double init, const Offset& offset) : data_(std::vector<double>(size, init)), offset_(offset) {}
 
-        void set(double& val, size_t idx) {data_[idx] = val;};
+        void set(double val, size_t idx) {data_[idx] = val;};
         void set(std::vector<double>& data) {data_ = data;}
 
         double& get(size_t idx) {return data_.at(idx);};

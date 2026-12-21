@@ -24,3 +24,27 @@ inline double d2_dy2_at(Grid& g, Field& f, size_t i, size_t j, double invdy2) {
 inline double laplacian_at(Grid& g, Field& f, size_t i, size_t j, double invdx2, double invdy2) {
     return d2_dx2_at(g, f, i, j, invdx2) + d2_dy2_at(g, f, i, j, invdy2);
 }
+
+inline Field d_dx(Grid& g, Field& f, double inv2dx) {
+    Field out = Field(g.size(), 0.0, f.getOffset());
+
+    for (int j = 1; j < g.get_ny() - 1; ++j) {
+        for (int i = 1; i < g.get_nx() - 1; ++i) {
+            out.set(d_dx_at(g, f, i, j, inv2dx), j * g.get_nx() + i);
+        }
+    }
+
+    return out;
+}
+
+inline Field d_dy(Grid& g, Field& f, double inv2dy) {
+    Field out = Field(g.size(), 0.0, f.getOffset());
+
+    for (int j = 1; j < g.get_ny() - 1; ++j) {
+        for (int i = 1; i < g.get_nx() - 1; ++i) {
+            out.set(d_dy_at(g, f, i, j, inv2dy), j * g.get_nx() + i);
+        }
+    }
+
+    return out;
+}

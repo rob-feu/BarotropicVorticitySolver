@@ -114,6 +114,8 @@ class Grid {
         double& get_d();
         
         // Setter
+        void set(Field& field, double val, size_t i, size_t j);
+
         void setPsi(double val, size_t i, size_t j);
         void setU(double val, size_t i, size_t j);
         void setV(double val, size_t i, size_t j);
