@@ -64,7 +64,7 @@ class Grid {
                         case PhysicalQuantities::Psi:
                         case PhysicalQuantities::Zeta:
                         case PhysicalQuantities::F: 
-                            return Offset::CENTER;
+                            return Offset::UR_CORNER;
                         case PhysicalQuantities::U:
                             return Offset::RIGHT_FACE;
                         case PhysicalQuantities::V:

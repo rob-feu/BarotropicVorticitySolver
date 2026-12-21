@@ -12,8 +12,7 @@ enum Offset {
     RIGHT_FACE,
     UP_FACE,
 
-    UR_CORNER,
-    DR_CORNER
+    UR_CORNER // Up-right corner
 };
 
 /**
