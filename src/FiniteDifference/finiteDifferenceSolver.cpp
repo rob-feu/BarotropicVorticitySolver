@@ -133,8 +133,8 @@ void FiniteDifferenceSolver::computeSpeedAndZeta() {
  */
 void FiniteDifferenceSolver::computeLocalSpeedComponents_ctrl(size_t i, size_t j, 
                                                               const double& inv2dx, const double& inv2dy) {
-    state_.u(i, j) = d_dy_ctrl_at(state_, state_.psi(), i, j, inv2dy);
-    state_.v(i, j) = -d_dx_ctrl_at(state_, state_.psi(), i, j, inv2dx);
+    state_.u(i, j) = -d_dy_ctrl_at(state_, state_.psi(), i, j, inv2dy);
+    state_.v(i, j) = d_dx_ctrl_at(state_, state_.psi(), i, j, inv2dx);
 }
 
 /**
@@ -142,8 +142,8 @@ void FiniteDifferenceSolver::computeLocalSpeedComponents_ctrl(size_t i, size_t j
  */
 void FiniteDifferenceSolver::computeLocalSpeedComponents_bwd(size_t i, size_t j, 
                                                               const double& invdx, const double& invdy) {
-    state_.u(i, j) = d_dy_bwd_at(state_, state_.psi(), i, j, invdy);
-    state_.v(i, j) = -d_dx_bwd_at(state_, state_.psi(), i, j, invdx);
+    state_.u(i, j) = -d_dy_bwd_at(state_, state_.psi(), i, j, invdy);
+    state_.v(i, j) = d_dx_bwd_at(state_, state_.psi(), i, j, invdx);
 }
 
 /**
