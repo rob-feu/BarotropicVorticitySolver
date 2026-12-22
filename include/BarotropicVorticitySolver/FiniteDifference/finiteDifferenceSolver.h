@@ -6,6 +6,7 @@
 
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 #include "BarotropicVorticitySolver/FiniteDifference/poissonSolver.h"
+#include "BarotropicVorticitySolver/FiniteDifference/operators.h"
 
 class FiniteDifferenceSolver {
     private:
@@ -45,7 +46,11 @@ class FiniteDifferenceSolver {
 
         std::vector<Field> halfShift_interpolation();
 
-        void computeLocalSpeedComponents(size_t i, size_t j, const double& inv2dx, const double& inv2dy);
+        void computeLocalSpeedComponents_ctrl(size_t i, size_t j, 
+                                              const double& inv2dx, const double& inv2dy);
+                                
+        void computeLocalSpeedComponents_bwd(size_t i, size_t j, 
+                                              const double& invdx, const double& invdy);
 
         void computeLocalZeta(size_t i, size_t j, const double& invdx2, const double& invdy2);
 
