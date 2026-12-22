@@ -11,20 +11,20 @@
  * Enum for the avaible grid type
  */
 enum GridType {
-    Centered,
+    Collocated,
     ArakawaC
 };
 
 /**
  * Grid class which store the physical field variables.
  * 
- * The arrays are stored in a vector of double. 
+ * The arrays are stored in a vector of double starting from the lower row.
  * e.g. for nx=4 and ny=3:
- * 1--2--3--4
+ * 9--10-11-12
  * |  |  |  |
  * 5--6--7--8   ->   1 - 2 - 3 - 4 - 5 ...
  * |  |  |  |
- * 9--1o-11-12
+ * 1--2--3--4
  * 
  * The x direction correspond to the column index i
  * and the y direction correponds to the row index j.
@@ -56,7 +56,7 @@ class Grid {
          */
         static Offset getOffsetFromGridType(GridType gridType, PhysicalQuantities pq) {
             switch (gridType) {
-                case GridType::Centered:
+                case GridType::Collocated:
                     return Offset::CENTER;
 
                 case GridType::ArakawaC:
@@ -76,10 +76,10 @@ class Grid {
         };
 
     public:
-        Grid(std::size_t& nx, std::size_t& ny, 
-             double& dx, double& dy, 
-             GridType gridType = GridType::Centered,
-             const double& init=0.0, const bool& useGhostCells=true)
+        Grid(std::size_t nx, std::size_t ny, 
+             double dx, double dy, 
+             GridType gridType = GridType::Collocated,
+             const double init=0.0, const bool& useGhostCells=true)
              : nx_(useGhostCells ? nx + 2 : nx), 
                ny_(useGhostCells ? ny + 2 : ny), 
                dx_(dx), 
@@ -112,6 +112,8 @@ class Grid {
         double& get_dx();
         double& get_dy();
         double& get_d();
+
+        GridType& getGridType() {return gridType_;}
         
         // Setter
         void set(Field& field, double val, size_t i, size_t j);
@@ -137,5 +139,4 @@ class Grid {
         std::unordered_map<size_t, double> rightBound;
         std::unordered_map<size_t, double> lowBound;
         std::unordered_map<size_t, double> upBound;
-
 };

@@ -25,8 +25,8 @@ TEST(SolverTest, checkInitialization) {
     const double beta = 2;
 
     // Finite difference parameters
-    std::size_t nx = 2;
-    std::size_t ny = 2;
+    const std::size_t nx = 2;
+    const std::size_t ny = 2;
 
     double dx = 1; //km
     double dy = 1;
@@ -35,7 +35,7 @@ TEST(SolverTest, checkInitialization) {
     const double dt = 1; // hour
     const int nt = 10; // number of time step
 
-    Grid initialGrid = Grid(nx, ny, dx, dy);
+    Grid initialGrid = Grid(nx, ny, dx, dy, GridType::ArakawaC);
 
     std::vector<double> geo = generateGeopotential(nx+2, ny+2, dx, dy);
 

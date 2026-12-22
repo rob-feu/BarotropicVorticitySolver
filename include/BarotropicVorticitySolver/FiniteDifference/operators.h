@@ -11,6 +11,8 @@ enum Diff {
     BWD // Backward difference
 };
 
+// ------ Field derivatives ------
+
 // Local first order derivative along x
 inline double d_dx_at(Grid& g, Field& f, size_t i, size_t j, double inv, Diff diff_mode) {
     switch (diff_mode) {
@@ -80,4 +82,26 @@ inline Field d_dy(Grid& g, Field& f, double inv2dy) {
         }
     }
     return out;
+}
+
+// ------ Average operators ------
+
+// Four-point average (up-left)
+inline double average_upleft_at(Grid& g, Field& f, size_t i, size_t j) {
+    return 0.25 * (g.get(f, i-1, j) + g.get(f, i, j) + g.get(f, i-1, j+1) + g.get(f, i, j+1));
+}
+
+// Four-point average (down-right)
+inline double average_downright_at(Grid& g, Field& f, size_t i, size_t j) {
+    return 0.25 * (g.get(f, i, j) + g.get(f, i+1, j) + g.get(f, i, j-1) + g.get(f, i+1, j-1));
+}
+
+// Two-point horizontal average
+inline double average_hor_at(Grid& g, Field& f, size_t i, size_t j) {
+    return 0.5 * (g.get(f, i-1, j) + g.get(f, i, j));
+}
+
+//Two-point vertical average
+inline double average_vert_at(Grid& g, Field& f, size_t i, size_t j) {
+    return 0.5 * (g.get(f, i, j-1) + g.get(f, i, j));
 }
