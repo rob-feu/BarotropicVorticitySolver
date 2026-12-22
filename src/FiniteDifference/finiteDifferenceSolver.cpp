@@ -34,7 +34,7 @@ void FiniteDifferenceSolver::solveVort() {
         // [2] : zeta on upper cell faces
         // [3] : zeta on right cell faces
         std::vector<Field> interpolatedQuantities =  halfShift_interpolation();
-        
+
         for (int j = 1; j < state_.get_ny() - 1; ++j) {
             for (int i = 1; i < state_.get_nx() - 1; ++i) {
                 // Compute d(u*zeta)/dx at up-right cell corner
@@ -79,28 +79,71 @@ void FiniteDifferenceSolver::solveStream() {
 }
 
 void FiniteDifferenceSolver::computeSpeed() {
-    const double inv2dx = 1 / (2 * state_.get_dx());
-    const double inv2dy = 1 / (2 * state_.get_dy());
+    if (state_.getGridType() == GridType::ArakawaC) {
+        const double invdx = 1 / state_.get_dx();
+        const double invdy = 1 / state_.get_dy();
 
-    for (int j = 1; j < state_.get_ny() - 1; ++j) {
-        for (int i = 1; i < state_.get_nx() - 1; ++i) {
-            computeLocalSpeedComponents(i, j, inv2dx, inv2dy);
+        for (int j = 1; j < state_.get_ny() - 1; ++j) {
+            for (int i = 1; i < state_.get_nx() - 1; ++i) {
+                computeLocalSpeedComponents_bwd(i, j, invdx, invdy);
+            }
+        }
+    } else {
+        const double inv2dx = 1 / (2 * state_.get_dx());
+        const double inv2dy = 1 / (2 * state_.get_dy());
+
+        for (int j = 1; j < state_.get_ny() - 1; ++j) {
+            for (int i = 1; i < state_.get_nx() - 1; ++i) {
+                computeLocalSpeedComponents_ctrl(i, j, inv2dx, inv2dy);
+            }
         }
     }
 }
 
 void FiniteDifferenceSolver::computeSpeedAndZeta() {
-    const double inv2dx = 1 / (2 * state_.get_dx());
-    const double inv2dy = 1 / (2 * state_.get_dy());
-    const double invdx2 = 1 / (state_.get_dx() * state_.get_dx());
-    const double invdy2 = 1 / (state_.get_dy() * state_.get_dy());
+    if (state_.getGridType() == GridType::ArakawaC) {
+        const double invdx = 1 / state_.get_dx();
+        const double invdy = 1 / state_.get_dy();
+        const double invdx2 = 1 / (state_.get_dx() * state_.get_dx());
+        const double invdy2 = 1 / (state_.get_dy() * state_.get_dy());
 
-    for (int j = 1; j < state_.get_ny() - 1; ++j) {
-        for (int i = 1; i < state_.get_nx() - 1; ++i) {
-            computeLocalSpeedComponents(i, j, inv2dx, inv2dy);
-            state_.zeta(i, j) = laplacian_at(state_, state_.psi(), i, j, invdx2, invdy2); // Compute the vorticity from the Laplacian of the streamfunction.
+        for (int j = 1; j < state_.get_ny() - 1; ++j) {
+            for (int i = 1; i < state_.get_nx() - 1; ++i) {
+                computeLocalSpeedComponents_bwd(i, j, invdx, invdy);
+                state_.zeta(i, j) = laplacian_at(state_, state_.psi(), i, j, invdx2, invdy2); // Compute the vorticity from the Laplacian of the streamfunction.
+            }
+        }
+    } else {
+        const double inv2dx = 1 / (2 * state_.get_dx());
+        const double inv2dy = 1 / (2 * state_.get_dy());
+        const double invdx2 = 1 / (state_.get_dx() * state_.get_dx());
+        const double invdy2 = 1 / (state_.get_dy() * state_.get_dy());
+
+        for (int j = 1; j < state_.get_ny() - 1; ++j) {
+            for (int i = 1; i < state_.get_nx() - 1; ++i) {
+                computeLocalSpeedComponents_ctrl(i, j, inv2dx, inv2dy);
+                state_.zeta(i, j) = laplacian_at(state_, state_.psi(), i, j, invdx2, invdy2); // Compute the vorticity from the Laplacian of the streamfunction.
+            }
         }
     }
+}
+
+/**
+ * Compute the horizontal speed components with the streamfunction (central difference).
+ */
+void FiniteDifferenceSolver::computeLocalSpeedComponents_ctrl(size_t i, size_t j, 
+                                                              const double& inv2dx, const double& inv2dy) {
+    state_.u(i, j) = d_dy_ctrl_at(state_, state_.psi(), i, j, inv2dy);
+    state_.v(i, j) = -d_dx_ctrl_at(state_, state_.psi(), i, j, inv2dx);
+}
+
+/**
+ * Compute the horizontal speed components with the streamfunction (backward difference).
+ */
+void FiniteDifferenceSolver::computeLocalSpeedComponents_bwd(size_t i, size_t j, 
+                                                              const double& invdx, const double& invdy) {
+    state_.u(i, j) = d_dy_bwd_at(state_, state_.psi(), i, j, invdy);
+    state_.v(i, j) = -d_dx_bwd_at(state_, state_.psi(), i, j, invdx);
 }
 
 /**
@@ -126,14 +169,6 @@ std::vector<Field> FiniteDifferenceSolver::halfShift_interpolation() {
     }
 
     return std::vector<Field> {interp_u, interp_v, interp_up_zeta, interp_right_zeta};
-}
-
-/**
- * Compute the horizontal speed components with the streamfunction.
- */
-void FiniteDifferenceSolver::computeLocalSpeedComponents(size_t i, size_t j, const double& inv2dx, const double& inv2dy) {
-    state_.u(i, j) = d_dy_at(state_, state_.psi(), i, j, inv2dy);
-    state_.v(i, j) = -d_dx_at(state_, state_.psi(), i, j, inv2dx);
 }
 
 void FiniteDifferenceSolver::step() {
