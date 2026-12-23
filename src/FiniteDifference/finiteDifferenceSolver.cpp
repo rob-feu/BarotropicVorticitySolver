@@ -74,10 +74,6 @@ void FiniteDifferenceSolver::solveVort() {
     }
 }
 
-void FiniteDifferenceSolver::solveStream() {
-
-}
-
 void FiniteDifferenceSolver::computeSpeed() {
     if (state_.getGridType() == GridType::ArakawaC) {
         const double invdx = 1 / state_.get_dx();
@@ -173,7 +169,7 @@ std::vector<Field> FiniteDifferenceSolver::halfShift_interpolation() {
 
 void FiniteDifferenceSolver::step() {
     solveVort(); // Get vorticity at t+dt using dzeta/dt=-F
-    solveStream(); // Get the streamfunction at t+dt by solving the Poisson equation zeta=laplacian(psi)
+    poissonSolver.solve(state_); // Get the streamfunction at t+dt by solving the Poisson equation zeta=laplacian(psi)
     computeSpeed(); // Get speed at t+dt from the streamfunction
     prevState_ = state_;
     state_ = nextState_;

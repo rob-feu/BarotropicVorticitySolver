@@ -118,8 +118,8 @@ TEST(SolverTest, checkStep_arakawaC) {
     const double beta = 2;
 
     // Finite difference parameters
-    std::size_t nx = 2;
-    std::size_t ny = 2;
+    std::size_t nx = 10;
+    std::size_t ny = 10;
 
     double dx = 1; //km
     double dy = 1;
@@ -144,6 +144,6 @@ TEST(SolverTest, checkStep_arakawaC) {
         slvr.step();
 
         hist.push_back(slvr.getPrevState());
-        std::cout << hist.at(t_step).u(1, 1) << "\n";
+        std::cout << hist.at(t_step).psi(5, 5) << "\n";
     }
 }
