@@ -20,11 +20,26 @@
  */
 class PoissonSolver {
     private:
+        size_t nx_;
+        size_t ny_;
+        double dx_;
+        double dy_;
         Eigen::SparseMatrix<double> A_;
+        Eigen::SparseLU<Eigen::SparseMatrix<double>> solver_;
+        Eigen::VectorXd b_;
+        Eigen::VectorXd x_;
 
     public:
-        PoissonSolver(size_t nx, size_t ny, double& dx, double& dy, bool useGhostCells = true);
+        PoissonSolver(size_t nx, size_t ny, double& dx, double& dy) 
+            : nx_(nx), ny_(ny), dx_(dx), dy_(dy),
+              A_(static_cast<Eigen::Index>(nx * ny),
+                 static_cast<Eigen::Index>(nx * ny)),
+              b_(static_cast<Eigen::Index>(nx * ny)),
+              x_(static_cast<Eigen::Index>(nx * ny)) {}
 
         void assembleMatrix();
 
+        void factorizeMatrix();
+
+        void solve(Grid& g);
 };

@@ -24,7 +24,10 @@ class FiniteDifferenceSolver {
 
     public:
         FiniteDifferenceSolver(Grid& state, const double& beta, const double& dt, const int& Nt) 
-                                : state_(state), prevState_(state), nextState_(state), beta_(beta), dt_(dt), Nt_(Nt) {}
+                                : state_(state), prevState_(state), nextState_(state), beta_(beta), dt_(dt), Nt_(Nt) {
+            poissonSolver.assembleMatrix();
+            poissonSolver.factorizeMatrix();
+        }
 
         Grid& getState();
 
@@ -37,8 +40,6 @@ class FiniteDifferenceSolver {
                             const std::vector<double>& geopotential);
 
         void solveVort();
-
-        void solveStream();
 
         void computeSpeed();
 
