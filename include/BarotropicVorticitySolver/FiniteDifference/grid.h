@@ -1,7 +1,9 @@
 #pragma once
 
 #include <cstddef>
+#include <stdexcept>
 #include <vector>
+#include <array>
 #include <unordered_map>
 
 #include "BarotropicVorticitySolver/FiniteDifference/field.h"
@@ -49,7 +51,7 @@ class Grid {
         Field u_;
         Field v_;
         Field zeta_;
-        Field F_;
+        Field F_;  
 
         /**
          * Return the offset for the current physical quantities from the selected gridType.
@@ -84,11 +86,11 @@ class Grid {
                ny_(useGhostCells ? ny + 2 : ny), 
                dx_(dx), 
                dy_(dy), 
-               psi_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::Psi))), 
-               u_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::U))),
-               v_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::V))),
-               zeta_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::Zeta))),
-               F_(Field(nx_*ny_, init, getOffsetFromGridType(gridType_, PhysicalQuantities::F))) {}
+               psi_(Field(nx_*ny_, init, "psi", getOffsetFromGridType(gridType, PhysicalQuantities::Psi))), 
+               u_(Field(nx_*ny_, init, "u", getOffsetFromGridType(gridType, PhysicalQuantities::U))),
+               v_(Field(nx_*ny_, init, "v", getOffsetFromGridType(gridType, PhysicalQuantities::V))),
+               zeta_(Field(nx_*ny_, init, "vort", getOffsetFromGridType(gridType, PhysicalQuantities::Zeta))),
+               F_(Field(nx_*ny_, init, "F", getOffsetFromGridType(gridType, PhysicalQuantities::F))) {}
         
         // Getter
         // Get the value of a field from the current grid object
@@ -105,6 +107,16 @@ class Grid {
         Field& v();
         Field& zeta();
         Field& F();
+
+        auto getFields() {return std::array<std::reference_wrapper<Field>, 5> {psi_, u_, v_, zeta_, F_};};
+        Field& getFieldFromName(std::string name) {
+            if (psi_.getName() == name) {return psi_;}
+            else if (u_.getName() == name) {return u_;}
+            else if (v_.getName() == name) {return v_;}
+            else if (zeta_.getName() == name) {return zeta_;}
+            else if (F_.getName() == name) {return F_;}
+            else {throw std::invalid_argument("Invalid name");}
+        };
 
         const size_t& get_nx();
         const size_t& get_ny();

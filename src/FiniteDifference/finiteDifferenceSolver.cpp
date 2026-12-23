@@ -150,10 +150,10 @@ void FiniteDifferenceSolver::computeLocalSpeedComponents_bwd(size_t i, size_t j,
  * Interpolate zeta on the upper faces (i, j+1/2)
  */
 std::vector<Field> FiniteDifferenceSolver::halfShift_interpolation() {
-    Field interp_u = Field(state_.get_nx()*state_.get_ny(), 0.0, Offset::UP_FACE);
-    Field interp_v = Field(state_.get_nx()*state_.get_ny(), 0.0, Offset::RIGHT_FACE);
-    Field interp_up_zeta = Field(state_.get_nx()*state_.get_ny(), 0.0, Offset::UP_FACE);
-    Field interp_right_zeta = Field(state_.get_nx()*state_.get_ny(), 0.0, Offset::RIGHT_FACE);
+    Field interp_u = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_u", Offset::UP_FACE);
+    Field interp_v = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_v", Offset::RIGHT_FACE);
+    Field interp_up_zeta = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_up_vort", Offset::UP_FACE);
+    Field interp_right_zeta = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_right_vort", Offset::RIGHT_FACE);
 
     for (int j = 1; j < state_.get_ny() - 1; ++j) {
         for (int i = 1; i < state_.get_nx() - 1; ++i) {
