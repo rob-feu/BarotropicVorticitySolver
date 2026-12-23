@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <string>
 #include <vector>
 
 /**
@@ -23,10 +24,12 @@ enum Offset {
 class Field {
     private:
         std::vector<double> data_;
+        std::string name_; 
         Offset offset_;
 
     public:
-        Field(std::size_t size, double init, const Offset& offset) : data_(std::vector<double>(size, init)), offset_(offset) {}
+        Field(std::size_t size, double init, const std::string& name, const Offset& offset) 
+            : data_(std::vector<double>(size, init)), name_(name), offset_(offset) {}
 
         // Set the value at the given index
         void set(double val, size_t idx) {data_[idx] = val;};
@@ -37,6 +40,8 @@ class Field {
 
         double& get(size_t idx) {return data_.at(idx);};
         double& get(size_t i, size_t j, size_t row_size) {return data_[j * row_size + i];};
+
+        std::string& getName() {return name_;};
 
         Offset& getOffset() {return offset_;};
 };

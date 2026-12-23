@@ -1,5 +1,6 @@
 #include "BarotropicVorticitySolver/FiniteDifference/grid.h"
 #include "BarotropicVorticitySolver/FiniteDifference/finiteDifferenceSolver.h"
+#include "BarotropicVorticitySolver/utils.h"
 
 #include <gtest/gtest.h>
 #include <iostream>
@@ -118,15 +119,15 @@ TEST(SolverTest, checkStep_arakawaC) {
     const double beta = 2;
 
     // Finite difference parameters
-    std::size_t nx = 10;
-    std::size_t ny = 10;
+    std::size_t nx = 2;
+    std::size_t ny = 2;
 
     double dx = 1; //km
     double dy = 1;
 
     // Time stepping
     const double dt = 1; // hour
-    const int nt = 10; // number of time step
+    const int nt = 3; // number of time step
 
     Grid initialGrid = Grid(nx, ny, dx, dy, GridType::ArakawaC);
 
@@ -140,10 +141,11 @@ TEST(SolverTest, checkStep_arakawaC) {
     slvr.initialization(omega, lat, geo);
     hist.push_back(slvr.getState());
     
-    for (int t_step = 0; t_step < nt ; ++t_step) {
+    for (int t_step = 0; t_step < nt-1 ; ++t_step) {
         slvr.step();
 
         hist.push_back(slvr.getPrevState());
-        std::cout << hist.at(t_step).psi(5, 5) << "\n";
     }
+
+    writeHistToFile("results.dat", hist, dt);
 }

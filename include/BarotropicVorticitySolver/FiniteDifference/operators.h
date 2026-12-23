@@ -84,7 +84,7 @@ inline double laplacian_at(Grid& g, Field& f, size_t i, size_t j, double invdx2,
 
 // Global first order derivative along x
 inline Field d_dx_ctrl(Grid& g, Field& f, double inv2dx) {
-    Field out = Field(g.size(), 0.0, f.getOffset());
+    Field out = Field(g.size(), 0.0, "ddx_"+f.getName(), f.getOffset());
 
     for (int j = 1; j < g.get_ny() - 1; ++j) {
         for (int i = 1; i < g.get_nx() - 1; ++i) {
@@ -96,7 +96,7 @@ inline Field d_dx_ctrl(Grid& g, Field& f, double inv2dx) {
 
 // Global first order derivative along y
 inline Field d_dy_ctrl(Grid& g, Field& f, double inv2dy) {
-    Field out = Field(g.size(), 0.0, f.getOffset());
+    Field out = Field(g.size(), 0.0, "ddy_"+f.getName(), f.getOffset());
 
     for (int j = 1; j < g.get_ny() - 1; ++j) {
         for (int i = 1; i < g.get_nx() - 1; ++i) {
