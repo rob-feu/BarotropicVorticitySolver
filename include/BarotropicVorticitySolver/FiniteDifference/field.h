@@ -31,6 +31,8 @@ class Field {
         Field(std::size_t size, double init, const std::string& name, const Offset& offset) 
             : data_(std::vector<double>(size, init)), name_(name), offset_(offset) {}
 
+        double& operator()(size_t i, size_t j, size_t row_size) {return data_[j * row_size + i];};
+
         // Set the value at the given index
         void set(double val, size_t idx) {data_[idx] = val;};
         // Set the value at the virtual (i, j) coordinates following a row major convention

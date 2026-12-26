@@ -41,11 +41,13 @@ class FiniteDifferenceSolver {
 
         void solveVort();
 
+        static Field computeF(Grid& state, double beta);
+
         void computeSpeed();
 
         void computeSpeedAndZeta(); // Used for initialization
 
-        std::vector<Field> halfShift_interpolation();
+        static std::vector<Field> halfShift_interpolation(Grid& state);
 
         void computeLocalSpeedComponents_ctrl(size_t i, size_t j, 
                                               const double& inv2dx, const double& inv2dy);

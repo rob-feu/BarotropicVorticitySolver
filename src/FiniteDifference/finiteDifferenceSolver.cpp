@@ -22,9 +22,12 @@ void FiniteDifferenceSolver::initialization(const double& coriolisParam,
     computeSpeedAndZeta();
 }
 
+// Solve the vorticity equation using leapfrog scheme
 void FiniteDifferenceSolver::solveVort() {
+    size_t nx = state_.get_nx();
+    size_t ny = state_.get_ny();
+
     if (state_.getGridType() == GridType::ArakawaC) {
-        size_t nx = state_.get_nx();
         const double invdx = 1 / (state_.get_dx());
         const double invdy = 1 / (state_.get_dy());
 
@@ -33,10 +36,10 @@ void FiniteDifferenceSolver::solveVort() {
         // [1] : v on right cell faces
         // [2] : zeta on upper cell faces
         // [3] : zeta on right cell faces
-        std::vector<Field> interpolatedQuantities =  halfShift_interpolation();
+        std::vector<Field> interpolatedQuantities =  halfShift_interpolation(state_);
 
-        for (int j = 1; j < state_.get_ny() - 1; ++j) {
-            for (int i = 1; i < state_.get_nx() - 1; ++i) {
+        for (int j = 1; j < ny - 1; ++j) {
+            for (int i = 1; i < nx - 1; ++i) {
                 // Compute d(u*zeta)/dx at up-right cell corner
                 double duzetadx = (interpolatedQuantities[0].get(i+1, j, nx) * interpolatedQuantities[2].get(i+1, j, nx) - 
                                    interpolatedQuantities[0].get(i, j, nx) * interpolatedQuantities[2].get(i, j, nx)) * invdx;
@@ -57,8 +60,8 @@ void FiniteDifferenceSolver::solveVort() {
         const double inv2dx = 1 / (2 * state_.get_dx());
         const double inv2dy = 1 / (2 * state_.get_dy());
 
-        for (int j = 1; j < state_.get_ny() - 1; ++j) {
-            for (int i = 1; i < state_.get_nx() - 1; ++i) {
+        for (int j = 1; j < ny - 1; ++j) {
+            for (int i = 1; i < nx - 1; ++i) {
                 double duzetadx = (state_.u(i+1, j)*state_.zeta(i+1, j) - state_.u(i-1, j)*state_.zeta(i-1, j)) * inv2dx;
                 double dvzetady = (state_.u(i, j+1)*state_.zeta(i, j+1) - state_.u(i, j-1)*state_.zeta(i, j-1)) * inv2dy;
 
@@ -72,6 +75,53 @@ void FiniteDifferenceSolver::solveVort() {
             }
         }
     }
+}
+
+
+Field FiniteDifferenceSolver::computeF(Grid& state, double beta) { // static method
+    size_t nx = state.get_nx();
+    size_t ny = state.get_ny();
+
+    Field F = Field(nx*ny, 0.0, "F", Offset::UR_CORNER);
+
+    if (state.getGridType() == GridType::ArakawaC) {
+        const double invdx = 1 / (state.get_dx());
+        const double invdy = 1 / (state.get_dy());
+
+        // Interpolate the speed components and zeta at the right points of evaluation
+        // [0] : u on upper cell faces
+        // [1] : v on right cell faces
+        // [2] : zeta on upper cell faces
+        // [3] : zeta on right cell faces
+        std::vector<Field> interpolatedQuantities =  halfShift_interpolation(state);
+
+        for (int j = 1; j < ny - 1; ++j) {
+            for (int i = 1; i < nx - 1; ++i) {
+                // Compute d(u*zeta)/dx at up-right cell corner
+                double duzetadx = (interpolatedQuantities[0].get(i+1, j, nx) * interpolatedQuantities[2].get(i+1, j, nx) - 
+                                   interpolatedQuantities[0].get(i, j, nx) * interpolatedQuantities[2].get(i, j, nx)) * invdx;
+                // COmpute d(v*zeta)/dy at up-right cell corner
+                double dvzetady = (interpolatedQuantities[1].get(i, j+1, nx) * interpolatedQuantities[3].get(i, j+1, nx) - 
+                                   interpolatedQuantities[1].get(i, j, nx) * interpolatedQuantities[3].get(i, j, nx)) * invdy;
+
+                F(i, j, nx) = duzetadx + dvzetady + beta * average_hor_at(state, state.v(), i, j);
+            }
+        }
+    } else { // Collocated
+        const double inv2dx = 1 / (2 * state.get_dx());
+        const double inv2dy = 1 / (2 * state.get_dy());
+
+        for (int j = 1; j < ny - 1; ++j) {
+            for (int i = 1; i < nx - 1; ++i) {
+                double duzetadx = (state.u(i+1, j)*state.zeta(i+1, j) - state.u(i-1, j)*state.zeta(i-1, j)) * inv2dx;
+                double dvzetady = (state.u(i, j+1)*state.zeta(i, j+1) - state.u(i, j-1)*state.zeta(i, j-1)) * inv2dy;
+
+                F(i, j, nx) = duzetadx + dvzetady + beta * state.v(i, j);
+            }
+        }
+    }
+
+    return F;
 }
 
 void FiniteDifferenceSolver::computeSpeed() {
@@ -149,18 +199,18 @@ void FiniteDifferenceSolver::computeLocalSpeedComponents_bwd(size_t i, size_t j,
  * Interpolate v on the right faces (i+1/2, j)
  * Interpolate zeta on the upper faces (i, j+1/2)
  */
-std::vector<Field> FiniteDifferenceSolver::halfShift_interpolation() {
-    Field interp_u = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_u", Offset::UP_FACE);
-    Field interp_v = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_v", Offset::RIGHT_FACE);
-    Field interp_up_zeta = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_up_vort", Offset::UP_FACE);
-    Field interp_right_zeta = Field(state_.get_nx()*state_.get_ny(), 0.0, "int_right_vort", Offset::RIGHT_FACE);
+std::vector<Field> FiniteDifferenceSolver::halfShift_interpolation(Grid& state) {
+    Field interp_u = Field(state.get_nx()*state.get_ny(), 0.0, "int_u", Offset::UP_FACE);
+    Field interp_v = Field(state.get_nx()*state.get_ny(), 0.0, "int_v", Offset::RIGHT_FACE);
+    Field interp_up_zeta = Field(state.get_nx()*state.get_ny(), 0.0, "int_up_vort", Offset::UP_FACE);
+    Field interp_right_zeta = Field(state.get_nx()*state.get_ny(), 0.0, "int_right_vort", Offset::RIGHT_FACE);
 
-    for (int j = 1; j < state_.get_ny() - 1; ++j) {
-        for (int i = 1; i < state_.get_nx() - 1; ++i) {
-            interp_u.set(average_upleft_at(state_, state_.u(), i, j), i, j, state_.get_nx());
-            interp_v.set(average_downright_at(state_, state_.v(), i, j), i, j, state_.get_nx());
-            interp_up_zeta.set(average_hor_at(state_, state_.zeta(), i, j), i, j, state_.get_nx());
-            interp_right_zeta.set(average_vert_at(state_, state_.zeta(), i, j), i, j, state_.get_nx());
+    for (int j = 1; j < state.get_ny() - 1; ++j) {
+        for (int i = 1; i < state.get_nx() - 1; ++i) {
+            interp_u.set(average_upleft_at(state, state.u(), i, j), i, j, state.get_nx());
+            interp_v.set(average_downright_at(state, state.v(), i, j), i, j, state.get_nx());
+            interp_up_zeta.set(average_hor_at(state, state.zeta(), i, j), i, j, state.get_nx());
+            interp_right_zeta.set(average_vert_at(state, state.zeta(), i, j), i, j, state.get_nx());
         }
     }
 
