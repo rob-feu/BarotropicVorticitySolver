@@ -77,7 +77,7 @@ inline double d2_dy2_at(Grid& g, Field& f, size_t i, size_t j, double invdy2) {
     return (g.get(f, i, j+1) + g.get(f, i, j-1) - 2*g.get(f, i, j)) * invdy2;
 }
 
-// Local 3-point Laplacian operator --------
+// Local 5-point Laplacian operator --------
 inline double laplacian_at(Grid& g, Field& f, size_t i, size_t j, double invdx2, double invdy2) {
     return d2_dx2_at(g, f, i, j, invdx2) + d2_dy2_at(g, f, i, j, invdy2);
 }

@@ -47,9 +47,9 @@ void FiniteDifferenceSolver::solveVort() {
                 state_.F(i, j) = duzetadx + dvzetady + beta_*average_hor_at(state_, state_.v(), i, j);
 
                 if (t_ == 0) { // Forward euler for the first time step
-                    nextState_.zeta(i, j) = state_.zeta(i, j) + dt_ * state_.F(i, j);
+                    nextState_.zeta(i, j) = state_.zeta(i, j) - dt_ * state_.F(i, j);
                 } else { // Central difference
-                    nextState_.zeta(i, j) = prevState_.zeta(i, j) + 2 * dt_ * state_.F(i, j);
+                    nextState_.zeta(i, j) = prevState_.zeta(i, j) - 2 * dt_ * state_.F(i, j);
                 }
             }
         }
