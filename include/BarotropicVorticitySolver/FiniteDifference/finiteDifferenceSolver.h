@@ -39,11 +39,13 @@ class FiniteDifferenceSolver {
                             const double& latitude, 
                             const std::vector<double>& geopotential);
 
-        void solveVort();
+        void solveVort(int timeStepper);
 
         static Field computeF(Grid& state, double beta);
 
         void computeSpeed();
+
+        static void computeSpeed(Grid& state);
 
         void computeSpeedAndZeta(); // Used for initialization
 
@@ -53,7 +55,13 @@ class FiniteDifferenceSolver {
                                               const double& inv2dx, const double& inv2dy);
                                 
         void computeLocalSpeedComponents_bwd(size_t i, size_t j, 
-                                              const double& invdx, const double& invdy);
+                                             const double& invdx, const double& invdy);
+
+        static void computeLocalSpeedComponents_ctrl(Grid& state, size_t i, size_t j, 
+                                                     const double& inv2dx, const double& inv2dy);
+                                
+        static void computeLocalSpeedComponents_bwd(Grid& state, size_t i, size_t j, 
+                                                    const double& invdx, const double& invdy);
 
         void computeLocalZeta(size_t i, size_t j, const double& invdx2, const double& invdy2);
 

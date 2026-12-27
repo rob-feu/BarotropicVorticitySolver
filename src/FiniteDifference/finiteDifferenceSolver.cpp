@@ -22,8 +22,8 @@ void FiniteDifferenceSolver::initialization(const double& coriolisParam,
     computeSpeedAndZeta();
 }
 
-// Solve the vorticity equation using leapfrog scheme
-void FiniteDifferenceSolver::solveVort() {
+// Solve the vorticity equation
+void FiniteDifferenceSolver::solveVort(int timeStepper) {
     size_t nx = state_.get_nx();
     size_t ny = state_.get_ny();
 
@@ -38,24 +38,39 @@ void FiniteDifferenceSolver::solveVort() {
         // [3] : zeta on right cell faces
         std::vector<Field> interpolatedQuantities =  halfShift_interpolation(state_);
 
-        for (int j = 1; j < ny - 1; ++j) {
-            for (int i = 1; i < nx - 1; ++i) {
-                // Compute d(u*zeta)/dx at up-right cell corner
-                double duzetadx = (interpolatedQuantities[0].get(i+1, j, nx) * interpolatedQuantities[2].get(i+1, j, nx) - 
-                                   interpolatedQuantities[0].get(i, j, nx) * interpolatedQuantities[2].get(i, j, nx)) * invdx;
-                // COmpute d(v*zeta)/dy at up-right cell corner
-                double dvzetady = (interpolatedQuantities[1].get(i, j+1, nx) * interpolatedQuantities[3].get(i, j+1, nx) - 
-                                   interpolatedQuantities[1].get(i, j, nx) * interpolatedQuantities[3].get(i, j, nx)) * invdy;
+        if (timeStepper == 0) { // central diff
+            for (int j = 1; j < ny - 1; ++j) {
+                for (int i = 1; i < nx - 1; ++i) {
+                    // Compute d(u*zeta)/dx at up-right cell corner
+                    double duzetadx = (interpolatedQuantities[0].get(i+1, j, nx) * interpolatedQuantities[2].get(i+1, j, nx) - 
+                                    interpolatedQuantities[0].get(i, j, nx) * interpolatedQuantities[2].get(i, j, nx)) * invdx;
+                    // COmpute d(v*zeta)/dy at up-right cell corner
+                    double dvzetady = (interpolatedQuantities[1].get(i, j+1, nx) * interpolatedQuantities[3].get(i, j+1, nx) - 
+                                    interpolatedQuantities[1].get(i, j, nx) * interpolatedQuantities[3].get(i, j, nx)) * invdy;
 
-                state_.F(i, j) = duzetadx + dvzetady + beta_*average_hor_at(state_, state_.v(), i, j);
+                    state_.F(i, j) = duzetadx + dvzetady + beta_*average_hor_at(state_, state_.v(), i, j);
 
-                if (t_ == 0) { // Forward euler for the first time step
-                    nextState_.zeta(i, j) = state_.zeta(i, j) - dt_ * state_.F(i, j);
-                } else { // Central difference
-                    nextState_.zeta(i, j) = prevState_.zeta(i, j) - 2 * dt_ * state_.F(i, j);
+                    if (t_ == 0) { // Forward euler for the first time step
+                        nextState_.zeta(i, j) = state_.zeta(i, j) - dt_ * state_.F(i, j);
+                    } else { // Central difference
+                        nextState_.zeta(i, j) = prevState_.zeta(i, j) - 2 * dt_ * state_.F(i, j);
+                    }
                 }
             }
+        } else if (timeStepper == 1) { // rk4
+            std::vector<Field> k;
+            Grid tempState = state_;
+
+            for (int n = 0; n < 4; ++n) {
+                k.push_back(computeF(tempState, beta_));
+                tempState.zeta() += - dt_ / 2 * k.at(n);
+                poissonSolver.solve(tempState);
+                computeSpeed(tempState);
+            }
+
+            nextState_.zeta() = state_.zeta() + dt_/6 * (k[0] + 2*k[1] + 2*k[2] + k[3]);
         }
+        
     } else { // Collocated
         const double inv2dx = 1 / (2 * state_.get_dx());
         const double inv2dy = 1 / (2 * state_.get_dy());
@@ -146,6 +161,28 @@ void FiniteDifferenceSolver::computeSpeed() {
     }
 }
 
+void FiniteDifferenceSolver::computeSpeed(Grid& state) {
+    if (state.getGridType() == GridType::ArakawaC) {
+        const double invdx = 1 / state.get_dx();
+        const double invdy = 1 / state.get_dy();
+
+        for (int j = 1; j < state.get_ny() - 1; ++j) {
+            for (int i = 1; i < state.get_nx() - 1; ++i) {
+                computeLocalSpeedComponents_bwd(state, i, j, invdx, invdy);
+            }
+        }
+    } else {
+        const double inv2dx = 1 / (2 * state.get_dx());
+        const double inv2dy = 1 / (2 * state.get_dy());
+
+        for (int j = 1; j < state.get_ny() - 1; ++j) {
+            for (int i = 1; i < state.get_nx() - 1; ++i) {
+                computeLocalSpeedComponents_ctrl(state, i, j, inv2dx, inv2dy);
+            }
+        }
+    }
+}
+
 void FiniteDifferenceSolver::computeSpeedAndZeta() {
     if (state_.getGridType() == GridType::ArakawaC) {
         const double invdx = 1 / state_.get_dx();
@@ -184,12 +221,30 @@ void FiniteDifferenceSolver::computeLocalSpeedComponents_ctrl(size_t i, size_t j
 }
 
 /**
+ * static version
+ */
+void FiniteDifferenceSolver::computeLocalSpeedComponents_ctrl(Grid& state, size_t i, size_t j, 
+                                                              const double& inv2dx, const double& inv2dy) {
+    state.u(i, j) = -d_dy_ctrl_at(state, state.psi(), i, j, inv2dy);
+    state.v(i, j) = d_dx_ctrl_at(state, state.psi(), i, j, inv2dx);
+}
+
+/**
  * Compute the horizontal speed components with the streamfunction (backward difference).
  */
 void FiniteDifferenceSolver::computeLocalSpeedComponents_bwd(size_t i, size_t j, 
                                                               const double& invdx, const double& invdy) {
     state_.u(i, j) = -d_dy_bwd_at(state_, state_.psi(), i, j, invdy);
     state_.v(i, j) = d_dx_bwd_at(state_, state_.psi(), i, j, invdx);
+}
+
+/**
+ * static version
+ */
+void FiniteDifferenceSolver::computeLocalSpeedComponents_bwd(Grid& state, size_t i, size_t j, 
+                                                              const double& invdx, const double& invdy) {
+    state.u(i, j) = -d_dy_bwd_at(state, state.psi(), i, j, invdy);
+    state.v(i, j) = d_dx_bwd_at(state, state.psi(), i, j, invdx);
 }
 
 /**
@@ -218,7 +273,7 @@ std::vector<Field> FiniteDifferenceSolver::halfShift_interpolation(Grid& state) 
 }
 
 void FiniteDifferenceSolver::step() {
-    solveVort(); // Get vorticity at t+dt using dzeta/dt=-F
+    solveVort(1); // Get vorticity at t+dt using dzeta/dt=-F
     poissonSolver.solve(state_); // Get the streamfunction at t+dt by solving the Poisson equation zeta=laplacian(psi)
     computeSpeed(); // Get speed at t+dt from the streamfunction
     prevState_ = state_;

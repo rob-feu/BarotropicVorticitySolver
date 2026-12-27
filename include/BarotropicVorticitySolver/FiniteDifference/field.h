@@ -32,6 +32,43 @@ class Field {
             : data_(std::vector<double>(size, init)), name_(name), offset_(offset) {}
 
         double& operator()(size_t i, size_t j, size_t row_size) {return data_[j * row_size + i];};
+        
+        // * operator overloading for scalar multiplication
+        Field& operator*=(double scalar) {
+            for (double& val : data_) {
+                val *= scalar;
+            }
+            return *this;
+        }
+
+        // Field * scalar
+        friend Field operator*(Field leftSide, double scalar) {
+            leftSide *= scalar;
+            return leftSide;
+        }
+
+        // scalar * Field
+        friend Field operator*(double scalar, Field rightSide) {
+            rightSide *= scalar;
+            return rightSide;
+        }
+
+        // + operator overloading for elementwise array addition
+        Field& operator+=(const Field& objectToAdd) {
+            if (data_.size() != objectToAdd.data_.size()) {
+                throw std::invalid_argument("Arrays must be of the same size");
+            }
+            for (size_t i = 0; i < data_.size(); ++i) {
+                data_.at(i) += objectToAdd.data_.at(i);
+            }
+            return *this;
+        }
+
+        // Field + Field
+        friend Field operator+(Field leftSide, const Field& rightSide) {
+            leftSide += rightSide;
+            return leftSide;
+        }
 
         // Set the value at the given index
         void set(double val, size_t idx) {data_[idx] = val;};
